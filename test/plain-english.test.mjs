@@ -191,6 +191,7 @@ test("the ratchet: only a finding not in the baseline fails, and the baseline on
   assert.deepEqual(s.added, []);
   assert.equal(Object.keys(s.baseline["x.md"]).length, 1);
   assert.deepEqual(P.shrink(base, b).added.map((f) => f.words), ["slug"], "shrink names a new finding instead of adding it");
+  assert.ok(!Object.keys(P.shrink(base, b).baseline["x.md"]).some((k) => k.includes("slug")), "the next baseline never holds a new finding, even when a caller writes it anyway");
   assert.equal(P.shrink({ "other.md": { k: 1 } }, fixed).baseline["other.md"].k, 1, "a file not scanned keeps its entries");
 });
 
