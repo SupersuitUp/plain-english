@@ -1,0 +1,481 @@
+{
+  "about": "The default rule data for @supersuit/plain-english: Simplified Technical English (ASD-STE100) for writing a product addresses to a person. Every entry that can fire carries the plain fix a finding hands back. Pass your own rules to createChecker to replace these, or extendRules(DEFAULT_RULES, yours) to add to them.",
+  "version": 1,
+  "limits": {
+    "instruction": 20,
+    "description": 25,
+    "label": 6
+  },
+  "instructionVerbs": [
+    "add",
+    "allow",
+    "approve",
+    "ask",
+    "book",
+    "change",
+    "check",
+    "choose",
+    "click",
+    "close",
+    "connect",
+    "copy",
+    "delete",
+    "do",
+    "download",
+    "drag",
+    "edit",
+    "enter",
+    "find",
+    "fix",
+    "follow",
+    "give",
+    "go",
+    "hold",
+    "install",
+    "keep",
+    "leave",
+    "let",
+    "log",
+    "look",
+    "make",
+    "mark",
+    "move",
+    "open",
+    "paste",
+    "pick",
+    "press",
+    "put",
+    "read",
+    "record",
+    "remove",
+    "rename",
+    "reply",
+    "restart",
+    "run",
+    "save",
+    "say",
+    "scroll",
+    "select",
+    "send",
+    "set",
+    "share",
+    "show",
+    "sign",
+    "start",
+    "stop",
+    "swipe",
+    "switch",
+    "take",
+    "tap",
+    "tell",
+    "try",
+    "turn",
+    "type",
+    "update",
+    "upload",
+    "use",
+    "wait",
+    "write"
+  ],
+  "stepVerbs": [
+    "tap",
+    "click",
+    "press",
+    "open",
+    "run",
+    "type",
+    "select",
+    "choose",
+    "paste",
+    "copy",
+    "restart",
+    "install",
+    "enter",
+    "close",
+    "save",
+    "send",
+    "sign",
+    "swipe",
+    "drag",
+    "scroll",
+    "delete",
+    "remove",
+    "add",
+    "set",
+    "turn",
+    "go",
+    "start",
+    "check"
+  ],
+  "passive": {
+    "be": [
+      "is",
+      "are",
+      "was",
+      "were",
+      "be",
+      "been",
+      "being",
+      "gets",
+      "got",
+      "get",
+      "getting"
+    ],
+    "irregular": [
+      "begun",
+      "bought",
+      "brought",
+      "built",
+      "caught",
+      "chosen",
+      "done",
+      "drawn",
+      "driven",
+      "eaten",
+      "fallen",
+      "felt",
+      "forgotten",
+      "found",
+      "given",
+      "gone",
+      "grown",
+      "heard",
+      "held",
+      "hidden",
+      "kept",
+      "known",
+      "laid",
+      "led",
+      "left",
+      "lost",
+      "made",
+      "meant",
+      "met",
+      "paid",
+      "put",
+      "read",
+      "run",
+      "said",
+      "seen",
+      "sent",
+      "set",
+      "shown",
+      "shut",
+      "sold",
+      "spent",
+      "spoken",
+      "stolen",
+      "taken",
+      "taught",
+      "thought",
+      "told",
+      "understood",
+      "won",
+      "worn",
+      "written"
+    ],
+    "notParticiples": [
+      "need",
+      "seed",
+      "speed",
+      "feed",
+      "bed",
+      "red",
+      "shed",
+      "hundred",
+      "bleed",
+      "breed",
+      "proceed",
+      "succeed",
+      "exceed",
+      "indeed",
+      "naked",
+      "wicked",
+      "sacred",
+      "kindred",
+      "rugged",
+      "ragged",
+      "wretched",
+      "beloved",
+      "aged",
+      "learned",
+      "blessed",
+      "dogged",
+      "crooked",
+      "used",
+      "supposed",
+      "ready",
+      "set"
+    ],
+    "allow": [
+      "is done",
+      "are done",
+      "is finished",
+      "are finished",
+      "is closed",
+      "is signed in",
+      "are signed in",
+      "is connected",
+      "are connected",
+      "is called",
+      "are called",
+      "is named",
+      "is interested",
+      "is tired",
+      "is married",
+      "is engaged",
+      "is located",
+      "is based",
+      "is allowed",
+      "is gone",
+      "are gone",
+      "is left",
+      "are left",
+      "is lost",
+      "is paid",
+      "is shipped",
+      "is logged in",
+      "is turned on",
+      "is turned off",
+      "is switched on",
+      "is switched off",
+      "is set up",
+      "are set up",
+      "is required",
+      "are required",
+      "is open",
+      "is up to date",
+      "is pleased",
+      "is excited",
+      "is worried",
+      "is born",
+      "was born",
+      "is welcome",
+      "is blocked",
+      "are blocked",
+      "is stuck",
+      "is unlocked",
+      "is locked",
+      "is kept",
+      "are kept",
+      "is signed out",
+      "are signed out",
+      "is logged out",
+      "is not set up"
+    ]
+  },
+  "jargon": {
+    "words": [
+      {
+        "word": "repo",
+        "fix": "say \"project\" or name what it holds"
+      },
+      {
+        "word": "repos",
+        "fix": "say \"projects\" or name what they hold"
+      },
+      {
+        "word": "slug",
+        "fix": "use the thing's name"
+      },
+      {
+        "word": "slugs",
+        "fix": "use the things' names"
+      },
+      {
+        "word": "frontier",
+        "fix": "say what it is: \"what is new to you\" or \"the next thing you can do\""
+      },
+      {
+        "word": "api",
+        "fix": "say what it connects to"
+      },
+      {
+        "word": "json",
+        "fix": "say \"the file\" or what it holds"
+      },
+      {
+        "word": "endpoint",
+        "fix": "say what it opens or does"
+      },
+      {
+        "word": "payload",
+        "fix": "say what it carries"
+      },
+      {
+        "word": "webhook",
+        "fix": "say what sends the message"
+      },
+      {
+        "word": "cli",
+        "fix": "say \"the command\""
+      },
+      {
+        "word": "config",
+        "fix": "say \"settings\""
+      },
+      {
+        "word": "schema",
+        "fix": "say \"the shape\" or \"the rules\""
+      },
+      {
+        "word": "uuid",
+        "fix": "leave the id out"
+      },
+      {
+        "word": "outbox",
+        "fix": "say \"waiting to send\""
+      },
+      {
+        "word": "stderr",
+        "fix": "say \"the error\""
+      },
+      {
+        "word": "stdout",
+        "fix": "say \"the output\""
+      },
+      {
+        "word": "tbd",
+        "fix": "say what is not decided"
+      },
+      {
+        "word": "todo",
+        "fix": "say the step"
+      },
+      {
+        "word": "null",
+        "fix": "say \"nothing\" or \"none\""
+      },
+      {
+        "word": "undefined",
+        "fix": "say \"not set\""
+      }
+    ],
+    "patterns": [
+      {
+        "id": "issue-ref",
+        "re": "(?:\\b[\\w.-]+#\\d+\\b|(?<![\\w#])#\\d{3,}\\b)",
+        "flags": "g",
+        "fix": "say what the issue is about, not its number"
+      },
+      {
+        "id": "file-name",
+        "re": "\\b[\\w-]+(?:\\.[\\w-]+)*\\.(?!(?:com|org|net|ai|io|co|app|wiki|us|uk|edu|gov|me|so)\\b)[a-z][a-z0-9]{0,3}\\b",
+        "flags": "g",
+        "allow": [
+          "e.g",
+          "i.e",
+          "a.m",
+          "p.m"
+        ],
+        "fix": "say what the file holds, not its name on disk"
+      },
+      {
+        "id": "source-slug",
+        "re": "\\bsource [a-z0-9]+(?:-[a-z0-9]+)+\\b",
+        "flags": "g",
+        "fix": "say where it came from in plain words"
+      },
+      {
+        "id": "slash-command",
+        "re": "(?:^|[\\s(\"'])(/[a-z][\\w-]*(?::[\\w-]+)?)\\b",
+        "flags": "g",
+        "group": 1,
+        "fix": "say what the command does, not its name"
+      },
+      {
+        "id": "flag",
+        "re": "(?:^|[\\s(\"'])(--[a-z][\\w-]*)",
+        "flags": "g",
+        "group": 1,
+        "fix": "leave the flag out; say what it changes"
+      },
+      {
+        "id": "env-var",
+        "re": "\\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\\b",
+        "flags": "g",
+        "fix": "say the setting in words"
+      },
+      {
+        "id": "npm-package",
+        "re": "(?<![\\w.@/])@[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*",
+        "flags": "g",
+        "about": "An npm package name, @scope/name.",
+        "fix": "say what the package does, not its name"
+      },
+      {
+        "id": "code-note",
+        "re": "\\([^()]*\\b(?:ref|refs|mounted|unmount|unmounted|teardown|mock|mocks|stub|stubs|fixture|fixtures|regex|null|undefined|async|await|callback|payload|enum|boolean|mutex|argv|stdin|stdout|stderr|env|vendored|linter|typecheck|runtime|flake|flaky|nullable|endpoint|parser|dedupe|monkeypatch|stack\\s+trace|race\\s+condition)\\b[^()]*\\)",
+        "flags": "gi",
+        "about": "A note in parentheses that talks code: it holds a word only an engineer uses. Grow the word list here.",
+        "fix": "leave the code note out; put the detail in what done looks like, in plain words"
+      },
+      {
+        "id": "camel-case",
+        "re": "\\b[a-z]+[A-Z][A-Za-z0-9]*\\b",
+        "flags": "g",
+        "about": "A code name, lowercase then a capital. Real words of that shape (product names, units of measure such as dBm and kWh) are listed in notCode; grow that list rather than rewording a true term.",
+        "fix": "use the plain name, not the code name"
+      },
+      {
+        "id": "snake-case",
+        "re": "\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b",
+        "flags": "g",
+        "fix": "use the plain name, not the code name"
+      }
+    ],
+    "notCode": [
+      "iPhone",
+      "iPad",
+      "iMessage",
+      "iCloud",
+      "iOS",
+      "macOS",
+      "eBay",
+      "iPhones",
+      "iPads",
+      "watchOS",
+      "tvOS",
+      "eSIM",
+      "mRNA",
+      "pH",
+      "dB",
+      "dBm",
+      "dBi",
+      "dBA",
+      "dBc",
+      "dBFS",
+      "kHz",
+      "kWh",
+      "kW",
+      "kV",
+      "kVA",
+      "kJ",
+      "kN",
+      "kPa",
+      "hPa",
+      "kB",
+      "mAh",
+      "mA",
+      "mV",
+      "mW",
+      "mL",
+      "dL",
+      "mM",
+      "nM",
+      "mmHg",
+      "nF",
+      "pF"
+    ],
+    "bareSkill": {
+      "about": "A skill or command named without a slash or namespace (send-message). Only a name the caller passes in `skills` fires: a hyphenated English word (test-first, do-not-contact) is never one by its shape alone.",
+      "fix": "say what the skill does, not its name"
+    }
+  },
+  "canon": {
+    "about": "A canon term (a word with its own page in a glossary the caller passes) may appear in a doc. In UI text and messages it must be one the reader has been taught, listed here, or be replaced by plain words.",
+    "taught": [],
+    "ordinary": [],
+    "fix": "use plain words for it, or teach the term first"
+  }
+}

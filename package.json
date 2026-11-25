@@ -1,0 +1,32 @@
+{
+  "name": "@supersuit/plain-english",
+  "version": "0.1.0",
+  "description": "Check that text follows Simplified Technical English (ASD-STE100): short sentences, active voice, one step at a time, and no jargon.",
+  "type": "module",
+  "bin": {
+    "plain-english": "bin/plain-english.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SupersuitUp/plain-english.git"
+  },
+  "dependencies": {}
+}
