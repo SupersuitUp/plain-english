@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Plain numbers and dates are no longer flagged as machine words. A commit id now needs at least one letter a-f,
+  so an invoice number (`1007263`) or a phone number reads as a number, and a date written with slashes
+  (`12/04/2026`, `2026/12/05`, `MM/DD/YYYY`) no longer counts as a file path (supersuit-dev#5738).
+
 ## 0.1.0
 
 First release, extracted from Supersuit's plain-English check (`supersuit-plain-english.mjs` and

@@ -11,9 +11,13 @@ const FILE = /\b[\w.-]+\.(?:md|mjs|cjs|js|ts|jsx|tsx|json|jsonl|sh|zsh|py|ya?ml|
  *  underscore somewhere in it. "and/or", "24/7" and "yes/no" pass; `projects/foo`,
  *  `owner/repo-name`, `~/x` and `.agents/state` do not. */
 const PATH = /(?:^|[\s("'])((?:~|\.{1,2})?\/?[\w.~-]+(?:\/[\w.~-]+)+\/?)/g;
+/** A date written with slashes, or its pattern: 12/04/2026, 12/05/26, 2026/12/05, MM/DD/YYYY,
+ *  YYYY/MM/DD. It has the shape of a path and is a date. */
+const DATE = /^(?:\d{1,2}\/\d{1,2}\/(?:\d{2}|\d{4})|\d{4}\/\d{1,2}\/\d{1,2}|(?:MM|DD)\/(?:MM|DD)\/(?:YY|YYYY)|YYYY\/MM\/DD)$/;
 /** A commit id: 7 to 40 hex characters with at least one digit, so "defaced" and "effaced"
- *  are still English. */
-const SHA = /\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/g;
+ *  are still English, and at least one letter a-f, so an invoice or phone number is still a
+ *  number. */
+const SHA = /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/g;
 const TICK = /`[^`\n]*`/g;
 
 /**
@@ -29,6 +33,7 @@ export function machineWords(text) {
   for (const m of s.matchAll(FILE)) add(m[0]);
   for (const m of s.matchAll(PATH)) {
     const p = m[1];
+    if (DATE.test(p.replace(/\.+$/, ""))) continue;
     const slashes = (p.match(/\//g) || []).length;
     if (slashes >= 2 || /[.~_-]/.test(p)) add(p);
   }

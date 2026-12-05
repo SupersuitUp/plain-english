@@ -38,3 +38,24 @@ test("stripTicks keeps the words and drops the marks", () => {
   assert.equal(stripTicks("run `the sync` now"), "run the sync now");
   assert.equal(stripTicks(undefined), "");
 });
+
+test("plain numbers and dates are words, while commit ids and paths still fire (supersuit-dev#5738)", () => {
+  // Each of these was refused as a name on disk: a run of 7+ digits read as a commit id, two slashes read as a path.
+  const plain = [
+    "A customer emails: \"Can you send me a copy of invoice 1007263?\"",
+    "Call her back on 2125551234 after lunch.",
+    "Print the statement dated 12/04/2026 (MM/DD/YYYY).",
+    "The year-first form 2026/12/05 and the short form 12/05/26 are dates too.",
+    "Write it as DD/MM/YYYY or YYYY/MM/DD.",
+    "The meeting is on 2026-12-05, or 12/05, or Dec 5.",
+  ];
+  let checked = 0;
+  for (const line of plain) { assert.deepEqual(machineWords(line), [], line); checked++; }
+  assert.equal(checked, plain.length);
+  // The real thing is still caught.
+  assert.deepEqual(machineWords("commit a1b2c3d broke it"), ["a1b2c3d"]);
+  assert.deepEqual(machineWords("commit 3f2a9c1 broke it"), ["3f2a9c1"]);
+  assert.deepEqual(machineWords("it lives in .agents/state/x"), [".agents/state/x"]);
+  assert.deepEqual(machineWords("see projects/alpha/notes"), ["projects/alpha/notes"]);
+  assert.deepEqual(machineWords("see 2026/alpha/notes"), ["2026/alpha/notes"]);
+});
