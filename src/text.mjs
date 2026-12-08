@@ -11,7 +11,8 @@ export const norm = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
  * The prose of a markdown or MDX document, one unit per line, with each unit's line number. Frontmatter, fenced
  * code, indented code, import/export lines, MDX and HTML tags, admonition fences, table rules and link targets go;
  * link text, list items, table cells and headings stay. Inline code goes too: in a doc it is the honest way to name
- * a file or a command. Headings come back marked `heading: true`.
+ * a file or a command. Headings come back marked `heading: true`. A unit that had inline code also keeps the line as written, out of sight
+ * (a non-enumerable property), so a finding can quote the code its count left out (sentenceQuotes, lineQuote).
  * @returns {{text: string, line: number, heading?: boolean}[]}
  */
 export function proseOf(markdown) {
@@ -54,23 +55,71 @@ export function proseOf(markdown) {
     // A multi-line MDX/HTML element: skip from an opening tag that does not close on its line to the close.
     if (jsx > 0) { if (/>\s*$/.test(t) || /^<\//.test(t)) jsx--; continue; }
     if (/^<[A-Za-z][^>]*$/.test(t)) { jsx++; continue; }
-    let s = raw
-      .replace(/<!--.*?-->/g, " ")
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1")
-      .replace(/<\/?[A-Za-z][^>]*>/g, " ")
-      .replace(/\{\/\*.*?\*\/\}/g, " ")
-      .replace(/`[^`\n]*`/g, " ")
-      .replace(/https?:\/\/\S+/g, " ")
-      .replace(/(\*\*|__|\*|_)(?=\S)([^*_]+?)\1/g, "$2");
+    // The counted text, exactly as it always was. Alongside it, the same line with each inline code span taken out FIRST
+    // and held as a numbered mark, so no later step (an HTML tag, a link) reaches inside the code; a finding quotes that
+    // one with the code put back (#1). The quote is kept only where it reads the same once the marks go.
+    const codes = [];
+    const strip = (x, mark) => {
+      let y = mark ? x.replace(/`[^`\n]*`/g, (c) => { codes.push(c); return `${CODE}${String.fromCharCode(0xe100 + codes.length - 1)}`; }) : x;
+      y = y
+        .replace(/<!--.*?-->/g, " ")
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1")
+        .replace(/<\/?[A-Za-z][^>]*>/g, " ")
+        .replace(/\{\/\*.*?\*\/\}/g, " ");
+      if (!mark) y = y.replace(/`[^`\n]*`/g, " ");
+      return y
+        .replace(/https?:\/\/\S+/g, " ")
+        .replace(/(\*\*|__|\*|_)(?=\S)([^*_]+?)\1/g, "$2");
+    };
+    let s = strip(raw, false);
     const heading = /^\s{0,3}#{1,6}\s/.test(s);
-    s = s.replace(/^\s{0,3}#{1,6}\s+/, "").replace(/^\s*>\s?/, "").replace(/^\s*(?:[-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?/, "");
-    if (s.includes("|")) {
-      for (const cell of s.split("|")) if (norm(cell)) out.push({ text: norm(cell), line: i + 1, ...(heading ? { heading } : {}) });
-      continue;
-    }
-    if (norm(s)) out.push({ text: norm(s), line: i + 1, ...(heading ? { heading } : {}) });
+    const lead = (x) => x.replace(/^\s{0,3}#{1,6}\s+/, "").replace(/^\s*>\s?/, "").replace(/^\s*(?:[-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?/, "");
+    s = lead(s);
+    const m = raw.includes("`") ? lead(strip(raw, true)) : null;
+    const pieces = s.includes("|") ? s.split("|") : [s];
+    const marked = m === null ? [] : s.includes("|") ? m.split("|") : [m];
+    pieces.forEach((piece, k) => {
+      const text = norm(piece);
+      if (!text) return;
+      const u = { text, line: i + 1, ...(heading ? { heading } : {}) };
+      const w = pieces.length === marked.length ? norm(marked[k]) : "";
+      if (w.includes(CODE) && unmark(w) === text) Object.defineProperty(u, "written", { value: { marked: w, codes }, enumerable: false });
+      out.push(u);
+    });
+  }
+  return out;
+}
+
+// One inline code span while a line is read: a private-use character and then its number, as a second private-use
+// character. Neither is a letter, digit, space or punctuation, so a mark neither counts as a word nor ends a sentence.
+const CODE = "\uE000";
+const MARK = /\uE000([\uE100-\uF8FF])/g;
+const unmark = (x) => norm(x.replace(MARK, " "));
+const restore = (marked, codes) => marked.replace(MARK, (_, n) => codes[n.charCodeAt(0) - 0xe100] ?? "");
+
+/** The unit as written, its inline code back in place. Null when it had no inline code. */
+export function lineQuote(unit) {
+  const w = unit?.written;
+  return w ? norm(restore(w.marked, w.codes)) : null;
+}
+
+/**
+ * The sentences of a unit as written, one for each of sentences(unit.text) and in the same order, with their inline
+ * code back in place: a finding counts the stripped sentence and quotes this one. Null when the unit had no inline
+ * code, or when the two splits do not line up (then the caller quotes the stripped sentence, as before).
+ */
+export function sentenceQuotes(unit) {
+  const w = unit?.written;
+  if (!w) return null;
+  const marked = sentences(w.marked);
+  const plain = sentences(unit.text);
+  if (marked.length !== plain.length) return null;
+  const out = [];
+  for (let j = 0; j < marked.length; j++) {
+    if (unmark(marked[j]) !== plain[j]) return null;
+    out.push(norm(restore(marked[j], w.codes)));
   }
   return out;
 }

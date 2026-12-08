@@ -3,7 +3,7 @@
 // every word that belongs to one comes in through the config.
 import { readFileSync, existsSync } from "node:fs";
 import { machineWords } from "./machine-words.mjs";
-import { words, esc, norm, proseOf, sentences, endsLikeSentence } from "./text.mjs";
+import { words, esc, norm, proseOf, sentences, endsLikeSentence, sentenceQuotes, lineQuote } from "./text.mjs";
 import { DEFAULT_RULES } from "./rules.mjs";
 
 export const KINDS = ["ui", "doc", "message"];
@@ -202,7 +202,10 @@ export function createChecker(config = {}) {
     return { on: false, why: audience ? `audience: ${audience} is a person, so this is human writing` : "no audience: declared" };
   }
 
-  const finding = (rule, wordsHit, fix, text, line) => ({ rule, words: wordsHit, fix, text, ...(line ? { line } : {}) });
+  // `text` is what was counted (inline code left out), and the ratchet's fingerprint reads it. `quote`, only when it
+  // differs, is the same sentence as written, code spans kept, so the author can find the line (#1).
+  const finding = (rule, wordsHit, fix, text, line, quote) =>
+    ({ rule, words: wordsHit, fix, text, ...(line ? { line } : {}), ...(quote && quote !== text ? { quote } : {}) });
 
   /** The findings for one unit of prose (a UI string, a message, or one line of a doc). */
   function unitFindings(unit, kind, opts, line) {
@@ -214,18 +217,20 @@ export function createChecker(config = {}) {
       const n = words(text).length;
       if (n > L.label) out.push(finding("label-length", `${n} words`, `cut the label to ${L.label} words or fewer; put the rest in a sentence below it`, text, line));
     } else if (!opts.heading) {
-      for (const s of sentences(text)) {
+      const quotes = opts.quotes ?? [];
+      sentences(text).forEach((s, k) => {
+        const q = quotes[k];
         const n = words(s).length;
         const instr = isInstruction(s);
-        if (instr && n > L.instruction) out.push(finding("instruction-length", `${n} words`, `split it: an instruction is at most ${L.instruction} words`, s, line));
-        else if (!instr && n > L.description) out.push(finding("description-length", `${n} words`, `split it: a description is at most ${L.description} words, one idea each`, s, line));
+        if (instr && n > L.instruction) out.push(finding("instruction-length", `${n} words`, `split it: an instruction is at most ${L.instruction} words`, s, line, q));
+        else if (!instr && n > L.description) out.push(finding("description-length", `${n} words`, `split it: a description is at most ${L.description} words, one idea each`, s, line, q));
         const step = secondStep(s);
-        if (step) out.push(finding("one-step", step, "give each step its own sentence, in the order it happens", s, line));
-        for (const p of passives(s)) out.push(finding("passive-voice", p, passiveFix, s, line));
-      }
+        if (step) out.push(finding("one-step", step, "give each step its own sentence, in the order it happens", s, line, q));
+        for (const p of passives(s)) out.push(finding("passive-voice", p, passiveFix, s, line, q));
+      });
     }
-    for (const j of jargonIn(text, { skills: opts.skills ?? [] })) out.push(finding("jargon", j.words, j.fix, text, line));
-    if (kind !== "doc") for (const t of untaught(text, opts)) out.push(finding("canon-untaught", t, canonMessage(t, RULES.canon.fix), text, line));
+    for (const j of jargonIn(text, { skills: opts.skills ?? [] })) out.push(finding("jargon", j.words, j.fix, text, line, opts.lineQuote));
+    if (kind !== "doc") for (const t of untaught(text, opts)) out.push(finding("canon-untaught", t, canonMessage(t, RULES.canon.fix), text, line, opts.lineQuote));
     return out;
   }
 
@@ -238,7 +243,7 @@ export function createChecker(config = {}) {
   function check(text, opts = {}) {
     const kind = opts.kind ?? "doc";
     if (!KINDS.includes(kind)) throw new Error(`kind must be one of ${KINDS.join(", ")}: got ${kind}`);
-    if (kind === "doc") return proseOf(text).flatMap((u) => unitFindings(u.text, kind, { ...opts, heading: !!u.heading }, u.line));
+    if (kind === "doc") return proseOf(text).flatMap((u) => unitFindings(u.text, kind, { ...opts, heading: !!u.heading, quotes: sentenceQuotes(u) ?? [], lineQuote: lineQuote(u) }, u.line));
     return unitFindings(text, kind, opts, null);
   }
 
@@ -249,4 +254,7 @@ export function createChecker(config = {}) {
 }
 
 /** One line a person can read for a finding. */
-export const describe = (f) => `${f.line ? `${f.line}: ` : ""}${f.rule} (${f.words}): ${f.fix}\n    ${f.text.length > 160 ? `${f.text.slice(0, 157)}...` : f.text}`;
+export const describe = (f) => {
+  const shown = f.quote ?? f.text;
+  return `${f.line ? `${f.line}: ` : ""}${f.rule} (${f.words}): ${f.fix}\n    ${shown.length > 160 ? `${shown.slice(0, 157)}...` : shown}`;
+};

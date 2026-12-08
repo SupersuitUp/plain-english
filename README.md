@@ -55,6 +55,10 @@ mine.check("Pick the sku.", { kind: "message" });
 mine.appliesTo(markdownWithFrontmatter); // { on, why }: is this document the agent's own writing?
 ```
 
+A finding's `text` is what was counted: inline code is left out of the word count. When the line had inline code, the
+finding also carries `quote`, the same sentence as written with its code kept, so the author can find the line;
+`describe(finding)` shows the quote. The ratchet reads `text`, so a baseline does not move.
+
 A config never holds a secret: `createChecker` refuses a key named like a token, a secret or an API key.
 
 ## The ratchet
