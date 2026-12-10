@@ -35,6 +35,8 @@ The three kinds of text:
 - `ui`: one interface string. A label or button is at most 6 words; a sentence follows the sentence rules.
 - `message`: a notice or a text. The sentence rules apply.
 - `doc`: markdown or MDX. Frontmatter, code, inline code, components and link targets are skipped; link text is kept.
+  Inline code is skipped only when it looks like code: one token, at most four words, or a flag, path, file name or
+  placeholder. A longer prose sentence in backticks is still checked (`isCodeSpan` decides).
 
 ## Library
 

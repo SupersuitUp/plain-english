@@ -58,9 +58,14 @@ export function proseOf(markdown) {
     // The counted text, exactly as it always was. Alongside it, the same line with each inline code span taken out FIRST
     // and held as a numbered mark, so no later step (an HTML tag, a link) reaches inside the code; a finding quotes that
     // one with the code put back (#1). The quote is kept only where it reads the same once the marks go.
+    // Only a span that looks like code leaves the count (supersuit-dev#6311); a prose span counts with its marks off.
     const codes = [];
     const strip = (x, mark) => {
-      let y = mark ? x.replace(/`[^`\n]*`/g, (c) => { codes.push(c); return `${CODE}${String.fromCharCode(0xe100 + codes.length - 1)}`; }) : x;
+      let y = mark ? x.replace(/`([^`\n]*)`/g, (c, inner) => {
+        if (!isCodeSpan(inner)) return inner;
+        codes.push(c);
+        return `${CODE}${String.fromCharCode(0xe100 + codes.length - 1)}`;
+      }) : x.replace(/`([^`\n]*)`/g, (c, inner) => isCodeSpan(inner) ? c : inner);
       y = y
         .replace(/<!--.*?-->/g, " ")
         .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
@@ -90,6 +95,18 @@ export function proseOf(markdown) {
     });
   }
   return out;
+}
+
+/**
+ * True when an inline code span holds code: one token, a short name of at most four words, or text with a mark only
+ * code uses (a flag, a path, a file extension, a placeholder, an operator). A longer span with none of these is a
+ * prose sentence in code marks, and the check counts it like any other prose (supersuit-dev#6311).
+ */
+export function isCodeSpan(inner) {
+  const s = String(inner ?? "").trim();
+  if (!/\s/.test(s)) return true;
+  if (words(s).length <= 4) return true;
+  return /(^|\s)--?[A-Za-z]|[\/\\<>{}\[\]=$|;~@#*`]|&&|\w\.[A-Za-z]{1,5}\b/.test(s);
 }
 
 // One inline code span while a line is read: a private-use character and then its number, as a second private-use
