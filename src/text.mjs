@@ -58,7 +58,7 @@ export function proseOf(markdown) {
     // The counted text, exactly as it always was. Alongside it, the same line with each inline code span taken out FIRST
     // and held as a numbered mark, so no later step (an HTML tag, a link) reaches inside the code; a finding quotes that
     // one with the code put back (#1). The quote is kept only where it reads the same once the marks go.
-    // Only a span that looks like code leaves the count (supersuit-dev#6311); a prose span counts with its marks off.
+    // Only a span that looks like code leaves the count (issue 6311 of the product this was extracted from); a prose span counts with its marks off.
     const codes = [];
     const strip = (x, mark) => {
       let y = mark ? x.replace(/`([^`\n]*)`/g, (c, inner) => {
@@ -100,7 +100,7 @@ export function proseOf(markdown) {
 /**
  * True when an inline code span holds code: one token, a short name of at most four words, or text with a mark only
  * code uses (a flag, a path, a file extension, a placeholder, an operator). A longer span with none of these is a
- * prose sentence in code marks, and the check counts it like any other prose (supersuit-dev#6311).
+ * prose sentence in code marks, and the check counts it like any other prose (issue 6311 of the product this was extracted from).
  */
 export function isCodeSpan(inner) {
   const s = String(inner ?? "").trim();

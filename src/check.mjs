@@ -14,6 +14,27 @@ const HYPHENATED = /(?<![\w/:#.-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w/:-])/g;
 const HUMAN_KINDS = new Set(["draft", "transcript"]);
 const fmField = (fm, key) => { const m = new RegExp(String.raw`^${key}:[ \t]*["']?([^"'\n#]*?)["']?[ \t]*(#.*)?$`, "m").exec(fm); return m && m[1].trim() ? m[1].trim().toLowerCase() : null; };
 
+/** A double-quoted span (straight or curly) on one line. */
+const QUOTED = /"[^"\n]+"|“[^”\n]+”/g;
+/** What comes just before a quoted message: a colon, or a verb of saying and up to three words of its object. */
+const SAYS = /(?::|\b(?:text(?:s|ed)?|say(?:s)?|said|writes?|wrote|reads?|repl(?:y|ies|ied)|ask(?:s|ed)?|tell(?:s)?|told|sends?|sent|types?|typed|posts?|posted|emails?|emailed|messages?|answers?)\b(?:\s+[\w'’-]+){0,3}?\s*[,:]?)\s*$/i;
+
+/**
+ * The text with each quoted message (a quote after a colon or a verb of saying) replaced by one U+E000 placeholder,
+ * and the quotes in order. A quote after anything else is left in place and checked as prose.
+ * @param {string} text
+ * @returns {{masked: string, said: string[]}}
+ */
+export function maskQuotedMessages(text) {
+  const said = [];
+  const masked = String(text ?? "").replace(QUOTED, (q, at, all) => {
+    if (!SAYS.test(all.slice(0, at))) return q;
+    said.push(q);
+    return "";
+  });
+  return { masked, said };
+}
+
 /** Keys a config may never carry: a config is something people paste into chats. */
 const SECRET_KEY = /(?:token|secret|api[-_]?key|password|credential)/i;
 function refuseSecrets(obj, path = "config") {
@@ -217,16 +238,22 @@ export function createChecker(config = {}) {
       const n = words(text).length;
       if (n > L.label) out.push(finding("label-length", `${n} words`, `cut the label to ${L.label} words or fewer; put the rest in a sentence below it`, text, line));
     } else if (!opts.heading) {
-      const quotes = opts.quotes ?? [];
-      sentences(text).forEach((s, k) => {
+      // A message quoted for sending is words the operator approves, not prose to rewrite: it
+      // stands in as one placeholder for the sentence rules, and is put back in the text a finding shows.
+      const { masked, said } = maskQuotedMessages(text);
+      // The written-form quotes line up with the unmasked split only; with a message masked, the sentence is quoted.
+      const quotes = said.length ? [] : opts.quotes ?? [];
+      let next = 0;
+      sentences(masked).forEach((m, k) => {
+        const s = m.replace(//g, () => said[next++] ?? "");
         const q = quotes[k];
-        const n = words(s).length;
-        const instr = isInstruction(s);
+        const n = words(m).length;
+        const instr = isInstruction(m);
         if (instr && n > L.instruction) out.push(finding("instruction-length", `${n} words`, `split it: an instruction is at most ${L.instruction} words`, s, line, q));
         else if (!instr && n > L.description) out.push(finding("description-length", `${n} words`, `split it: a description is at most ${L.description} words, one idea each`, s, line, q));
-        const step = secondStep(s);
-        if (step) out.push(finding("one-step", step, "give each step its own sentence, in the order it happens", s, line, q));
-        for (const p of passives(s)) out.push(finding("passive-voice", p, passiveFix, s, line, q));
+        const step = secondStep(m);
+        if (step) out.push(finding("one-step", step.replace(//g, "\"…\""), "give each step its own sentence, in the order it happens", s, line, q));
+        for (const p of passives(m)) out.push(finding("passive-voice", p, passiveFix, s, line, q));
       });
     }
     for (const j of jargonIn(text, { skills: opts.skills ?? [] })) out.push(finding("jargon", j.words, j.fix, text, line, opts.lineQuote));
