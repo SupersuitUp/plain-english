@@ -7,7 +7,7 @@
 //   mine.check("Tap Save, then open the list.", { kind: "ui" });
 import { createChecker } from "./check.mjs";
 
-export { createChecker, canonTermsFrom, describe, KINDS, RULE_IDS } from "./check.mjs";
+export { createChecker, canonTermsFrom, describe, maskQuotedMessages, KINDS, RULE_IDS } from "./check.mjs";
 export { DEFAULT_RULES, extendRules } from "./rules.mjs";
 export { words, proseOf, sentences, endsLikeSentence, sentenceQuotes, lineQuote, isCodeSpan } from "./text.mjs";
 export { machineWords, stripTicks, fitLabel } from "./machine-words.mjs";

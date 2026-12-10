@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A message quoted for sending is no longer checked as prose to rewrite. A double-quoted span (straight or curly)
+  after a colon or a verb of saying ("texts the operator:", "says", "writes") is left out of the length, one-step and
+  passive-voice rules, and the sentence around it is still checked. A quote after anything else is checked as before.
+  `maskQuotedMessages` is exported (supersuit-dev#5725).
 - Backticks no longer hide a prose sentence from the check. Only a span that looks like code leaves the count:
   one token, at most four words, or a span with a flag, path, file name, placeholder or operator. A longer span is
   prose and the length and word rules apply to it. `isCodeSpan` is exported (supersuit-dev#6311).
