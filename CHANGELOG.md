@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - A message quoted for sending is no longer checked as prose to rewrite. A double-quoted span (straight or curly)
   after a colon or a verb of saying ("texts the operator:", "says", "writes") is left out of the length, one-step and
