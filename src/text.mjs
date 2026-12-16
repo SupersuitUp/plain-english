@@ -106,7 +106,10 @@ export function isCodeSpan(inner) {
   const s = String(inner ?? "").trim();
   if (!/\s/.test(s)) return true;
   if (words(s).length <= 4) return true;
-  return /(^|\s)--?[A-Za-z]|[\/\\<>{}\[\]=$|;~@#*`]|&&|\w\.[A-Za-z]{1,5}\b/.test(s);
+  // A snake_case name or a key:value pair (a search query such as `from:cox newer_than:7d`) is code too: words()
+  // splits on "_" and ":", so such a span counts long and would otherwise read as prose (issue 6896 of the product
+  // this was extracted from).
+  return /(^|\s)--?[A-Za-z]|[\/\\<>{}\[\]=$|;~@#*`]|&&|\w\.[A-Za-z]{1,5}\b|\w_\w|\b[A-Za-z]+:\S/.test(s);
 }
 
 // One inline code span while a line is read: a private-use character and then its number, as a second private-use

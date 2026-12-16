@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A search query or a snake_case name in backticks is code, not prose. A span that holds a `key:value` pair
+  (`from:cox newer_than:7d`) or a name with an inner underscore (`newer_than`) now leaves the count like a flag or a
+  path does, so its words are no longer flagged as jargon. A long prose sentence in backticks, one with a colon or a
+  time in it included, is still checked (supersuit-dev#6896).
+
 ## 0.1.1
 
 - A message quoted for sending is no longer checked as prose to rewrite. A double-quoted span (straight or curly)

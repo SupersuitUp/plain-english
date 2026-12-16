@@ -2,7 +2,7 @@
 // looks like code (one token, a short name of at most four words, or a command, path or flag) leaves the count.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { check, proseOf } from "../src/index.mjs";
+import { check, proseOf, isCodeSpan } from "../src/index.mjs";
 
 const SENTENCE = "The skill asks the operator whether they want Pluma to draft the reply now or wait until the morning, when they have read the thread and notes.";
 
@@ -31,4 +31,30 @@ test("spans that look like code stay blanked", () => {
     "git commit -m \"a short message for the record\" -- file.mjs",
   ];
   for (const code of spans) assert.deepEqual(proseOf(`Run \`${code}\` now.`), [{ text: "Run now.", line: 1 }], code);
+});
+
+// A backticked search query or snake_case name is code, however many words it splits into
+// (ContinentalWorks/supersuit-dev#6896): `words()` splits on "_" and ":", so `from:cox newer_than:7d` came to five
+// words and was read as prose, and `newer_than` was flagged as jargon.
+test("a search query or snake_case name in backticks is code", () => {
+  assert.equal(isCodeSpan("from:cox newer_than:7d"), true);
+  assert.equal(isCodeSpan("is:unread older_than:30d label:inbox"), true);
+  assert.equal(isCodeSpan("set the max_retry_count value for each one"), true);
+});
+
+test("a search query in backticks leaves the prose of the line", () => {
+  const units = proseOf("Search, query `from:cox newer_than:7d`.");
+  assert.equal(units.length, 1);
+  assert.ok(!units.some((u) => /newer|than|cox/.test(u.text)), JSON.stringify(units));
+});
+
+test("prose spans with a colon or a time stay prose", () => {
+  const prose = [
+    "this is a long prose sentence here",
+    "Note: the operator reads the whole thread before the reply",
+    "At 10:30 the operator reads the whole thread again",
+    "the ratio is 3:1 for most of the long replies",
+    SENTENCE,
+  ];
+  for (const s of prose) assert.equal(isCodeSpan(s), false, s);
 });
