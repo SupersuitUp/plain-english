@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
 - A search query or a snake_case name in backticks is code, not prose. A span that holds a `key:value` pair
   (`from:cox newer_than:7d`) or a name with an inner underscore (`newer_than`) now leaves the count like a flag or a

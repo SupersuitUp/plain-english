@@ -1,6 +1,6 @@
 {
   "name": "@supersuit/plain-english",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Check that text follows Simplified Technical English (ASD-STE100): short sentences, active voice, one step at a time, and no jargon.",
   "type": "module",
   "bin": {
