@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Passive voice is no longer found across punctuation. A code span leaves the counted text, so "is `db-name`, run with"
+  read as "is run". A comma, colon, semicolon or dash between the form of "be" and the next word now ends the phrase.
+  An adverb in its own pair of commas ("is, finally, sent") is still a passive (#2).
+
 ## 0.1.2
 
 - A search query or a snake_case name in backticks is code, not prose. A span that holds a `key:value` pair

@@ -120,6 +120,12 @@ export function createChecker(config = {}) {
   /** Every passive in a sentence: a form of "be" (or "get"), an optional adverb, then a past participle. */
   function passives(sentence) {
     const ws = words(sentence);
+    // What stands between each word and the next. Clause punctuation ends the phrase, so a participle after it is not
+    // this verb's: a stripped code span leaves "is , run with" from "is `x`, run with" (#2).
+    const str = String(sentence ?? "");
+    const at = [];
+    for (let k = 0, from = 0; k < ws.length; k++) { const p = str.indexOf(ws[k], from); at.push(p); from = p + ws[k].length; }
+    const cut = (k) => /[,;:\u2013\u2014]/.test(str.slice(at[k] + ws[k].length, at[k + 1]));
     // "is not turned on" is judged as "is turned on": the allow-list names the plain form once.
     const lower = norm(sentence).toLowerCase().replace(/\b(is|are|was|were|be|been) not\b/g, "$1");
     const found = [];
@@ -130,6 +136,10 @@ export function createChecker(config = {}) {
       if (ws[j].toLowerCase() === "not" && ws[j + 1]) j++;
       // A capitalized word here is a name, a rule or a product, never a participle: "is not Unauthorized Persistence".
       if (/^[A-Z]/.test(ws[j]) || !isParticiple(ws[j])) continue;
+      // An adverb set off by its own pair of commas ("is, finally, sent") leaves the passive whole.
+      const cuts = [];
+      for (let k = i; k < j; k++) if (cut(k)) cuts.push(k);
+      if (cuts.length && !(cuts.length === 2 && j === i + 2 && /ly$/i.test(ws[i + 1]))) continue;
       const phrase = `${ws[i]} ${ws.slice(i + 1, j + 1).join(" ")}`;
       const short = `${ws[i]} ${ws[j]}`.toLowerCase();
       if (ALLOW.some((a) => short === a || lower.includes(a) && a.startsWith(short))) continue;
