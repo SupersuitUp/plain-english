@@ -5,6 +5,9 @@
 - Passive voice is no longer found across punctuation. A code span leaves the counted text, so "is `db-name`, run with"
   read as "is run". A comma, colon, semicolon or dash between the form of "be" and the next word now ends the phrase.
   An adverb in its own pair of commas ("is, finally, sent") is still a passive (#2).
+- A file that starts with a byte-order mark (Notepad and some exports add one) is checked like any other. `appliesTo`
+  did not see its frontmatter and skipped it, even when it said `plain-english: on`. A glossary with the mark or with
+  CRLF line endings now gives all its terms (#3).
 
 ## 0.1.2
 

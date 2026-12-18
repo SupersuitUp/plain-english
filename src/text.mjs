@@ -5,6 +5,11 @@ const WORD = /[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu;
 /** The words of a piece of text, as STE counts them: runs of letters and digits, apostrophes and hyphens kept inside. */
 export const words = (s) => String(s ?? "").match(WORD) ?? [];
 export const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/**
+ * A file's text as every reader here takes it: no leading byte-order mark (Notepad and some exports add one) and LF line
+ * endings, so a pattern anchored at the start of the file or the end of a line finds what it looks for.
+ */
+export const plainText = (s) => String(s ?? "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
 export const norm = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 
 /**
@@ -16,7 +21,7 @@ export const norm = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
  * @returns {{text: string, line: number, heading?: boolean}[]}
  */
 export function proseOf(markdown) {
-  const lines = String(markdown ?? "").split("\n");
+  const lines = plainText(markdown).split("\n");
   const out = [];
   let i = 0;
   if (lines[0]?.trim() === "---") { i = 1; while (i < lines.length && lines[i].trim() !== "---") i++; i++; }

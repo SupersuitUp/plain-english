@@ -3,7 +3,7 @@
 // every word that belongs to one comes in through the config.
 import { readFileSync, existsSync } from "node:fs";
 import { machineWords } from "./machine-words.mjs";
-import { words, esc, norm, proseOf, sentences, endsLikeSentence, sentenceQuotes, lineQuote } from "./text.mjs";
+import { words, esc, norm, plainText, proseOf, sentences, endsLikeSentence, sentenceQuotes, lineQuote } from "./text.mjs";
 import { DEFAULT_RULES } from "./rules.mjs";
 
 export const KINDS = ["ui", "doc", "message"];
@@ -52,14 +52,15 @@ function refuseSecrets(obj, path = "config") {
  */
 export function canonTermsFrom(markdown, { isEveryday = () => false } = {}) {
   const terms = new Set();
-  for (const line of String(markdown ?? "").split("\n")) {
+  const src = plainText(markdown);
+  for (const line of src.split("\n")) {
     const m = /^\s*-\s*\[[^\]]+\]\([^)]+\):\s*(.+)$/.exec(line);
     if (m) { for (const t of m[1].split(",")) if (t.trim()) terms.add(t.trim().toLowerCase()); continue; }
     const j = /^- (?!say )(.+): (?:\/|https:\/\/)\S*$/.exec(line);
     if (j) for (const t of j[1].split(", ")) if (t.trim()) terms.add(t.trim().toLowerCase());
   }
   if (!terms.size) {
-    for (const para of String(markdown ?? "").split(/\n\s*\n/)) {
+    for (const para of src.split(/\n\s*\n/)) {
       const parts = para.split(",").map((x) => x.trim()).filter(Boolean);
       if (parts.length >= 20 && parts.every((x) => x.length <= 60 && !/[.:]$/.test(x))) for (const t of parts) terms.add(t.toLowerCase());
     }
@@ -219,7 +220,7 @@ export function createChecker(config = {}) {
    * @returns {{on: boolean, why: string}}
    */
   function appliesTo(text) {
-    const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(String(text ?? ""));
+    const m = /^---\n([\s\S]*?)\n---/.exec(plainText(text));
     if (!m) return { on: false, why: "no frontmatter says who wrote it or who reads it" };
     const fm = m[1];
     const forced = fmField(fm, "plain-english");
