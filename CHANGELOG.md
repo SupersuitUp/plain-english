@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - A name with two or more underscores (`FREEDOM_EMAIL_ACCOUNT`) keeps them. They were read as italics, so a finding
   quoted a text that is not in the file and the jargon rule never saw the name (supersuit-dev#7346).
