@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A name with two or more underscores (`FREEDOM_EMAIL_ACCOUNT`) keeps them. They were read as italics, so a finding
+  quoted a text that is not in the file and the jargon rule never saw the name (supersuit-dev#7346).
 - Passive voice is no longer found across punctuation. A code span leaves the counted text, so "is `db-name`, run with"
   read as "is run". A comma, colon, semicolon or dash between the form of "be" and the next word now ends the phrase.
   An adverb in its own pair of commas ("is, finally, sent") is still a passive (#2).

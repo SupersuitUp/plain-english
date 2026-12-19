@@ -58,3 +58,19 @@ test("prose spans with a colon or a time stay prose", () => {
   ];
   for (const s of prose) assert.equal(isCodeSpan(s), false, s);
 });
+
+// Underscores inside a word are part of the word (CommonMark), never italics (ContinentalWorks/supersuit-dev#7346):
+// `FREEDOM_EMAIL_ACCOUNT` was quoted as "FREEDOMEMAILACCOUNT", a text not in the file, and no rule saw a code name.
+test("a name with two or more underscores keeps them, and is flagged like a name with one", () => {
+  for (const name of ["FREEDOM_EMAIL_ACCOUNT", "my_long_name", "a__b__c", "über_groß_name"]) {
+    assert.deepEqual(proseOf(`- ${name} does nothing here.`).map((u) => u.text), [`${name} does nothing here.`]);
+  }
+  for (const name of ["invalid_grant", "FREEDOM_EMAIL_ACCOUNT", "my_long_name"]) {
+    const found = check(`- ${name} does nothing here.`).filter((f) => f.rule === "jargon").map((f) => f.words);
+    assert.deepEqual(found, [name]);
+  }
+});
+
+test("emphasis still comes off: underscores at the edge of a word, and asterisks", () => {
+  assert.deepEqual(proseOf("This is _really_ good, (__very__) *new* and **bold**.").map((u) => u.text), ["This is really good, (very) new and bold."]);
+});

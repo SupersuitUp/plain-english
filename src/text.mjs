@@ -79,9 +79,10 @@ export function proseOf(markdown) {
         .replace(/<\/?[A-Za-z][^>]*>/g, " ")
         .replace(/\{\/\*.*?\*\/\}/g, " ");
       if (!mark) y = y.replace(/`[^`\n]*`/g, " ");
+      // An underscore inside a word is part of it, as in CommonMark: only a pair at the word's edges is emphasis.
       return y
         .replace(/https?:\/\/\S+/g, " ")
-        .replace(/(\*\*|__|\*|_)(?=\S)([^*_]+?)\1/g, "$2");
+        .replace(/(\*\*|\*)(?=\S)([^*_]+?)\1|(?<![\p{L}\p{N}_])(__|_)(?=\S)([^*_]+?)\3(?![\p{L}\p{N}_])/gu, (c, a, x, u, y) => x ?? y);
     };
     let s = strip(raw, false);
     const heading = /^\s{0,3}#{1,6}\s/.test(s);
