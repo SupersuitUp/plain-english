@@ -163,6 +163,24 @@ test("a code span that wraps onto the next line is code on both lines ", () => {
   assert.deepEqual(P.proseOf("Tap the ` key.\n\nThen tap `Done`.").map((u) => u.text), ["Tap the ` key.", "Then tap ."]);
 });
 
+test("a stray backtick stays in its own list item, heading or table row (supersuit-dev#7816)", () => {
+  const texts = (md) => P.proseOf(md).map((u) => u.text);
+  // It used to open a span that closed at the next item's first backtick, so the code there was read as prose.
+  assert.deepEqual(P.check("1. Read the `file.\n2. Run `notify --words-file a.txt` now.", { kind: "doc" }), []);
+  assert.deepEqual(texts("1. Read the `file.\n2. Run `x --force` now."), ["Read the `file.", "Run now."]);
+  assert.deepEqual(texts("- Read the `file\n  and stop.\n  - Run `x --force` now."), ["Read the `file", "and stop.", "Run now."]);
+  assert.deepEqual(texts("> - Read the `file.\n> - Run `x --force` now."), ["Read the `file.", "Run now."]);
+  assert.deepEqual(texts("Read the `file.\n## Run `x --force` now"), ["Read the `file.", "Run now"]);
+  assert.deepEqual(texts("## Read the `file\nRun `x --force` now."), ["Read the `file", "Run now."]);
+  assert.deepEqual(texts("| Read the ` key |\n|---|\n| Run `x --force` now |"), ["Read the ` key", "Run now"]);
+  assert.deepEqual(texts("Read the ` key.\n| Name |\n|---|\n| Run `x --force` now |"), ["Read the ` key.", "Name", "Run now"]);
+  // A span that wraps inside one item is still code, and so is a wrapped line that opens with a flag or a pipe.
+  assert.deepEqual(texts("- Run `x\n  --force` now.\n- Stop."), ["Run", "now.", "Stop."]);
+  assert.deepEqual(texts("Run `cat a\n| sort` now."), ["Run", "now."]);
+  // A fenced block inside a quote stays code, a list in it included.
+  assert.deepEqual(texts("> ```yaml\n> - run --force a.txt\n> ```\n\nStop."), ["Stop."]);
+});
+
 test("every finding says its rule, the words, and a plain fix", () => {
   for (const f of P.check("Open the repo and edit STATE.md, then run it with --force because the card is sent by the outbox.", { kind: "ui" })) {
     assert.ok(P.RULE_IDS.includes(f.rule), f.rule);

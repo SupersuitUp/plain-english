@@ -30,10 +30,20 @@ export function proseOf(markdown) {
   // An inline code span may wrap onto the next line of its paragraph. `span` is true while one is open: the text up
   // to its closing backtick is code, and a line with no backtick is code throughout.
   let span = false;
-  // True when a backtick closes later in the same paragraph, so a lone one opens a span rather than standing as a
-  // literal character.
-  const closesLater = (from) => {
-    for (let j = from; j < lines.length && lines[j].trim() && !/^(```|~~~)/.test(lines[j].trim()); j++) if (lines[j].includes("`")) return true;
+  const endsParagraph = (j) => !lines[j].trim() || /^(```|~~~)/.test(lines[j].trim());
+  // True when line `j` starts a block of its own inside the paragraph: a list item, a heading, a table's header row.
+  // A line that only opens with a pipe is no table, since a wrapped shell command can.
+  const startsBlock = (j) => {
+    const t = lines[j].replace(/^\s*(?:>\s?)+/, "").trim();
+    return /^(#{1,6}\s|[-*+]\s|\d{1,9}[.)]\s)/.test(t) || (t.startsWith("|") && /^\|?\s*:?-{3,}/.test((lines[j + 1] ?? "").trim()));
+  };
+  // True when the lone backtick on line `at` closes later in the same block, so it opens a span rather than standing as
+  // a literal character. A heading and a table row are one line each, so nothing in them wraps (issue
+  // 7816 of the product this was extracted from). A fence inside a quote is read as one span to its own close.
+  const closesLater = (at) => {
+    if (/^\s*(?:>\s?)*\s*(?:\||#{1,6}\s)/.test(lines[at])) return false;
+    const quotedFence = /^\s*(?:>\s?)+(```|~~~)/.test(lines[at]);
+    for (let j = at + 1; j < lines.length && !endsParagraph(j) && (quotedFence || !startsBlock(j)); j++) if (lines[j].includes("`")) return true;
     return false;
   };
   for (; i < lines.length; i++) {
@@ -51,7 +61,7 @@ export function proseOf(markdown) {
     }
     {
       const open = raw.replace(/`[^`\n]*`/g, (m) => " ".repeat(m.length)).indexOf("`");
-      if (open >= 0 && closesLater(i + 1)) { raw = raw.slice(0, open); span = true; }
+      if (open >= 0 && closesLater(i)) { raw = raw.slice(0, open); span = true; }
     }
     if (/^(import|export)\s/.test(t)) continue;
     if (/^:::/.test(t)) continue;

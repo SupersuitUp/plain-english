@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+- A stray backtick no longer reaches into a later list item, heading or table row. It opened a code span that closed at the
+  next item's first backtick, so correctly quoted code there was read as prose and flagged (supersuit-dev#7816).
+
 ## 0.1.3
 
 - A name with two or more underscores (`FREEDOM_EMAIL_ACCOUNT`) keeps them. They were read as italics, so a finding
