@@ -5,11 +5,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, posix, win32 } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as D from "../src/index.mjs";
+import { baselineKey } from "../src/cli.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = join(ROOT, "bin", "plain-english.mjs");
@@ -336,4 +337,9 @@ test("a unit of measure is not a code name, and a real code name still is", () =
   }
   const code = P.check("The agent reads the signalStrength value.", { kind: "doc" }).filter((f) => f.rule === "jargon");
   assert.deepEqual(code.map((f) => f.words), ["signalStrength"]);
+});
+
+test("a baseline names a file with forward slashes on Windows too", () => {
+  assert.equal(baselineKey("C:\\repo", "C:\\repo\\docs\\a b\\x.md", win32), "docs/a b/x.md");
+  assert.equal(baselineKey("/repo", "/repo/docs/x.md", posix), "docs/x.md");
 });

@@ -7,12 +7,15 @@
 //   <prog> count [--kind K] [--json] <file|dir>...   findings per file and the total, for a report
 // Exit codes: 0 clean, 1 findings or refused, 2 usage.
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
+import nodePath, { dirname, resolve } from "node:path";
 import { KINDS, describe } from "./check.mjs";
 import { tally, newFindings, fixedCount, shrink } from "./ratchet.mjs";
 import { filesUnder } from "./files.mjs";
 
 const kindFor = (file, given) => given ?? (/\.mdx?$/i.test(file) ? "doc" : "message");
+
+/** The key of a file in a baseline: its path below `root`, with forward slashes on Windows too, so one baseline serves every computer. */
+export const baselineKey = (root, file, path = nodePath) => path.relative(root, path.resolve(root, file)).split(path.sep).join("/");
 
 /** Run the CLI on `argv` (without node and the script) with a checker from createChecker. Resolves to an exit code. */
 export async function runCli(argv, { checker, prog = "plain-english" }) {
@@ -52,7 +55,7 @@ export async function runCli(argv, { checker, prog = "plain-english" }) {
     // --root names what the baseline's file keys are relative to (a repo); else the baseline's own folder.
     const root = flags.root ? resolve(flags.root) : base ? dirname(base) : process.cwd();
     const byFile = {};
-    for (const f of filesUnder(pos)) byFile[relative(root, resolve(f))] = checker.check(readFileSync(f, "utf8"), { ...opts, kind: kindFor(f, flags.kind) });
+    for (const f of filesUnder(pos)) byFile[baselineKey(root, resolve(f))] = checker.check(readFileSync(f, "utf8"), { ...opts, kind: kindFor(f, flags.kind) });
     if (cmd === "count") {
       const counts = Object.fromEntries(Object.entries(byFile).map(([f, x]) => [f, x.length]).filter(([, n]) => n));
       const total = Object.values(counts).reduce((a, b) => a + b, 0);
