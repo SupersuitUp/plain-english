@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+
+- A baseline names its files with forward slashes on every computer. On Windows the keys had backslashes, so a baseline
+  made on a Mac matched nothing there and every old finding read as new.
+
 ## 0.1.4
 
 - A stray backtick no longer reaches into a later list item, heading or table row. It opened a code span that closed at the
