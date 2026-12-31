@@ -160,7 +160,9 @@ export function sentenceQuotes(unit) {
   return out;
 }
 
-const ABBREV = /\b(?:e\.g|i\.e|etc|vs|Mr|Mrs|Ms|Dr|St|No|approx|cf|al)\.$/i;
+/** "No. 5" is a number. "They said no. 5 people left." reads the same, and joining it costs less than cutting "No. 5" in two. */
+const NUMBER = /\bno\.$/i;
+const ABBREV = /\b(?:e\.g|i\.e|etc|vs|Mr|Mrs|Ms|Dr|St|approx|cf|al)\.$/i;
 /** A unit of text split into sentences. "e.g.", "v6.31.0" and "1.5" do not end one. */
 export function sentences(text) {
   const s = norm(text);
@@ -172,7 +174,8 @@ export function sentences(text) {
   while ((m = re.exec(s))) {
     const end = m.index + m[0].length;
     const piece = s.slice(start, end).trim();
-    if (ABBREV.test(s.slice(start, m.index + 1))) continue;
+    const upTo = s.slice(start, m.index + 1);
+    if (ABBREV.test(upTo) || (NUMBER.test(upTo) && /^\s+\d/.test(s.slice(end)))) continue;
     if (piece) out.push(piece);
     start = end;
   }
