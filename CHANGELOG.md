@@ -4,6 +4,8 @@
 
 - A sentence that ends in the word "no" ends there. "no." was read as the short form of "number" everywhere, so the next
   sentence joined it and could go past the word limit. It is the short form only before a digit, as in "No. 5" (#4).
+- A sentence that starts with a name such as macOS, iPhone or iMessage starts there. The splitter wanted a capital letter
+  or a digit first, so two short sentences counted as one and could go past the word limit (supersuit-dev#9058).
 
 ## 0.1.5
 
