@@ -163,13 +163,13 @@ export function sentenceQuotes(unit) {
 /** "No. 5" is a number. "They said no. 5 people left." reads the same, and joining it costs less than cutting "No. 5" in two. */
 const NUMBER = /\bno\.$/i;
 const ABBREV = /\b(?:e\.g|i\.e|etc|vs|Mr|Mrs|Ms|Dr|St|approx|cf|al)\.$/i;
-/** A unit of text split into sentences. "e.g.", "v6.31.0" and "1.5" do not end one. */
+/** A unit of text split into sentences. "e.g.", "v6.31.0" and "1.5" do not end one. A name such as macOS or iPhone starts one. */
 export function sentences(text) {
   const s = norm(text);
   if (!s) return [];
   const out = [];
   let start = 0;
-  const re = /[.!?]+["')\]”’]*(?=\s+["'(“‘]?[A-Z0-9]|$)/g;
+  const re = /[.!?]+["')\]”’]*(?=\s+["'(“‘]?(?:[A-Z0-9]|[a-z]{1,3}[A-Z])|$)/g;
   let m;
   while ((m = re.exec(s))) {
     const end = m.index + m[0].length;
